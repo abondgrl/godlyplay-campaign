@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Godly Play Clinical Training – Social Media Campaign Dashboard</title>
+<style>
+  :root {
+    --parchment: #f9f4ec;
+    --sand: #e8d5b7;
+    --clay: #b87d4b;
+    --terracotta: #c46536;
+    --umber: #3d2b1f;
+    --bark: #6b4c2a;
+    --sage: #7a8c6e;
+    --moss: #4e6245;
+    --linen: #fdf8f2;
+    --mid: #5c3d2e;
+    --light-text: #8c6b52;
+    --border: rgba(184,125,75,0.25);
+    --card-bg: #ffffff;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: Georgia, 'Times New Roman', serif; background: var(--parchment); color: var(--umber); }
+
+  /* NAV */
+  .nav {
+    background: var(--umber);
+    padding: 16px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    border-bottom: 3px solid var(--clay);
+  }
+  .nav-title { color: var(--sand); font-size: 15px; letter-spacing: 0.06em; }
+  .nav-title strong { color: #f0c990; font-size: 17px; }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab {
+    padding: 7px 16px; border: none; cursor: pointer;
+    font-family: Georgia, serif; font-size: 12px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    background: rgba(255,255,255,0.08); color: rgba(232,213,183,0.7);
+    border-radius: 2px; transition: all 0.2s;
+  }
+  .nav-tab:hover, .nav-tab.active {
+    background: var(--clay); color: #f9f4ec;
+  }
+
+  /* MAIN */
+  .main { max-width: 1100px; margin: 0 auto; padding: 28px 24px 60px; }
+
+  /* HEADER BANNER */
+  .banner {
+    background: var(--umber);
+    padding: 28px 36px;
+    margin-bottom: 28px;
+    display: grid; grid-template-columns: 1fr auto;
+    gap: 24px; align-items: center;
+    border-left: 5px solid var(--terracotta);
+  }
+  .banner h1 { color: #f0c990; font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .banner p { color: rgba(232,213,183,0.75); font-size: 13px; line-height: 1.6; }
+  .hashtag-box { background: rgba(255,255,255,0.06); padding: 14px 18px; border: 1px solid rgba(184,125,75,0.3); }
+  .hashtag-label { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--clay); margin-bottom: 8px; }
+  .hashtag-list { display: flex; flex-direction: column; gap: 4px; }
+  .hashtag { font-size: 13px; color: #f0c990; cursor: pointer; }
+  .hashtag:hover { text-decoration: underline; }
+
+  /* TABS CONTENT */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* PLATFORM SECTIONS */
+  .platform-grid { display: grid; gap: 20px; }
+
+  .platform-section {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--clay);
+  }
+  .platform-header {
+    padding: 14px 20px;
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(245,237,224,0.5);
+    border-bottom: 1px solid var(--border);
+  }
+  .platform-icon { font-size: 22px; }
+  .platform-name { font-size: 16px; font-weight: 700; color: var(--umber); }
+  .platform-meta { font-size: 11px; color: var(--light-text); margin-left: auto; font-style: italic; }
+  .platform-posts { padding: 16px 20px; display: grid; gap: 14px; }
+
+  /* POST CARD */
+  .post-card {
+    border: 1px solid rgba(184,125,75,0.2);
+    padding: 16px 18px;
+    background: var(--linen);
+    position: relative;
+  }
+  .post-meta {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .post-week {
+    background: var(--clay); color: #fff;
+    padding: 2px 10px; font-size: 10px;
+    font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .post-date { font-size: 12px; color: var(--bark); font-style: italic; }
+  .post-type {
+    margin-left: auto; font-size: 10px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--sage); font-weight: 700;
+    padding: 2px 8px; border: 1px solid rgba(122,140,110,0.4);
+  }
+  .post-text {
+    font-size: 14px; line-height: 1.65; color: var(--umber);
+    white-space: pre-wrap; margin-bottom: 12px;
+    font-family: Georgia, serif;
+  }
+  .post-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid rgba(184,125,75,0.15); padding-top: 10px;
+  }
+  .char-count { font-size: 11px; color: var(--light-text); }
+  .copy-btn {
+    background: var(--umber); color: var(--sand);
+    border: none; padding: 7px 18px; cursor: pointer;
+    font-family: Georgia, serif; font-size: 11px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    transition: background 0.2s;
+  }
+  .copy-btn:hover { background: var(--terracotta); color: #fff; }
+  .copy-btn.copied { background: var(--moss); color: #fff; }
+
+  /* SCHEDULE TAB */
+  .schedule-table { width: 100%; border-collapse: collapse; background: white; }
+  .schedule-table th {
+    background: var(--umber); color: var(--sand);
+    padding: 11px 14px; font-size: 11px; letter-spacing: 0.12em;
+    text-transform: uppercase; text-align: left; font-weight: 700;
+  }
+  .schedule-table td {
+    padding: 11px 14px; font-size: 13px; border-bottom: 1px solid rgba(184,125,75,0.15);
+    vertical-align: top;
+  }
+  .schedule-table tr:hover td { background: rgba(245,237,224,0.6); }
+  .week-badge {
+    display: inline-block; background: var(--clay); color: #fff;
+    padding: 2px 8px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; margin-right: 6px;
+  }
+  .phase-early { border-left: 4px solid var(--sage); }
+  .phase-mid { border-left: 4px solid var(--clay); }
+  .phase-late { border-left: 4px solid var(--terracotta); }
+
+  /* TRACKER TAB info */
+  .tracker-note {
+    background: rgba(122,140,110,0.1);
+    border: 1px solid rgba(122,140,110,0.3);
+    border-left: 4px solid var(--sage);
+    padding: 16px 20px; margin-bottom: 20px; font-size: 13px; line-height: 1.6;
+    color: var(--mid);
+  }
+
+  /* DIVIDER */
+  .section-divider {
+    display: flex; align-items: center; gap: 12px; margin: 24px 0 16px;
+  }
+  .section-divider .sdline { flex:1; height:1px; background: var(--border); }
+  .section-divider .sdtext {
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--clay); font-weight: 700;
+  }
+
+  /* Copy all button */
+  .copy-all-btn {
+    background: var(--bark); color: var(--sand);
+    border: none; padding: 9px 22px; cursor: pointer;
+    font-family: Georgia, serif; font-size: 12px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 16px; display: block;
+  }
+  .copy-all-btn:hover { background: var(--terracotta); color: #fff; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 28px; right: 28px;
+    background: var(--moss); color: #fff;
+    padding: 12px 24px; font-size: 13px; letter-spacing: 0.06em;
+    z-index: 999; opacity: 0; transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="nav-title"><strong>Godly Play in Clinical Settings</strong> — Social Campaign Dashboard</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('posts')">Posts by Platform</button>
+    <button class="nav-tab" onclick="showTab('schedule')">Posting Schedule</button>
+    <button class="nav-tab" onclick="showTab('hashtags')">Hashtags & Tips</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- BANNER -->
+  <div class="banner">
+    <div>
+      <h1>9-Week Drip Campaign · March 16 – May 22, 2026</h1>
+      <p>Campaign strategy: Frequent early, ramping up near key deadlines. Early Bird deadline April 3 · Registration deadline May 22.<br>Each post is ready to copy. Adapt voice/emoji for your personal style before posting.</p>
+    </div>
+    <div class="hashtag-box">
+      <div class="hashtag-label">Core Hashtags</div>
+      <div class="hashtag-list">
+        <span class="hashtag" onclick="copyText('#GodlyPlay')">#GodlyPlay</span>
+        <span class="hashtag" onclick="copyText('#ClinicalChaplaincy')">#ClinicalChaplaincy</span>
+        <span class="hashtag" onclick="copyText('#SpiritualCare')">#SpiritualCare</span>
+        <span class="hashtag" onclick="copyText('#ChaplainTraining')">#ChaplainTraining</span>
+        <span class="hashtag" onclick="copyText('#GodlyPlayClinical')">#GodlyPlayClinical</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ POSTS TAB ═══════════════════════════ -->
+  <div id="tab-posts" class="tab-panel active">
+
+    <!-- FACEBOOK -->
+    <div class="platform-section">
+      <div class="platform-header">
+        <span class="platform-icon">📘</span>
+        <div>
+          <div class="platform-name">Facebook</div>
+          <div style="font-size:11px;color:var(--light-text);">Full paragraphs · 500–800 chars · warm & pastoral · story-driven</div>
+        </div>
+        <div class="platform-meta">5 posts over 9 weeks</div>
+      </div>
+      <div class="platform-posts">
+
+        <div class="post-card">
+          <div class="post-meta">
+            <span class="post-week">Week 1</span>
+            <span class="post-date">~March 17–19 · Launch</span>
+            <span class="post-type">Announcement</span>
+          </div>
+          <div class="post-text" id="fb1">What happens when a child in a hospital bed needs more than medicine to heal?
+
+That question is why Clinical Core Training exists.
+
+This June in New Orleans, we're bringing together chaplains, social workers, and clinicians for a unique training that equips you to use the Montessorian Godly Play Method at the bedside, in behavioral health units, in hospice — wherever spiritual care happens in the clinical world.
+
+You'll leave with practical skills, a starter kit, 18 CE hours (including 3 research hours), and a deeper capacity to meet people in their most vulnerable moments.
+
+📅 Zoom Orientation: May 28, 6–8 pm CT
+📅 In Person: June 10–11 · Trinity Episcopal Church, New Orleans
+
+Early Bird Registration ($350) closes April 3.
+Deadline to register: May 22.
+
+Learn more and register: my.cheddarup.com/c/godly-play-in-clinical-settings-clinical-core-training/items
+
+Questions? Reach us at hannah@godlyplayfoundation.org or courtneymartinwebb@gmail.com
+
+#GodlyPlay #ClinicalChaplaincy #SpiritualCare #ChaplainTraining</div>
+          <div class="post-footer">
+            <span class="char-count">~780 chars</span>
+            <button class="copy-btn" onclick="copyPost('fb1', this)">Copy Post</button>
+          </div>
+        </div>
+
+        <div class="post-card">
+          <div class="post-meta">
+            <span class="post-week">Week 3</span>
+            <span class="post-date">~March 31 · Pre-Early Bird</span>
+            <span class="post-type">Early Bird Urgency</span>
+          </div>
+          <div class="post-text" id="fb2">The Early Bird deadline for Clinical Core Training is just days away — April 3 — and I want to make sure you haven't missed it.
+
+This training is for anyone doing spiritual care in clinical settings. Hospital chaplains. Hospice workers. Social workers in behavioral health. If you've ever sat at a bedside and wondered how to *really* meet someone spiritually, this is the training for you.
+
+Led by Courtney Webb (MDiv, BCC), Hannah Sutton-Adams (PhD, BCC), and Ashley Bond — all Licensed Godly Play Trainers — this is a rare opportunity to learn a method that actually works.
+
+What's included: 18 CE hours (3 research hours), a clinical practice starter kit, Wednesday lunch, and snacks throughout.
+
+📍 Trinity Episcopal Church, 1329 Jackson Ave, New Orleans
+📅 Zoom: May 28 · In Person: June 10–11
+
+Register before April 3 for the $350 Early Bird rate ($375 after):
+my.cheddarup.com/c/godly-play-in-clinical-settings-clinical-core-training/items
+
+#GodlyPlay #SpiritualCare #ChaplainCE #GodlyPlayClinical</div>
+          <div class="post-footer">
+            <span class="char-count">~870 chars</span>
+            <button class="copy-btn" onclick="copyPost('fb2', this)">Copy Post</button>
+          </div>
+        </div>
+
+        <div class="post-card">
+          <div class="post-meta">
+            <span class="post-week">Week 5</span>
+            <span class="post-date">~April 14 · Mid-campaign</span>
+            <span class="post-type">Mission & Story</span>
+          </div>
+          <div class="post-text" id="fb3">I keep coming back to this image: a child with an IV line in her arm, and a chaplain sitting beside her on the bed, opening a simple wooden box of objects.
+
+No words yet. Just presence. Just play.
+
+Godly Play works in clinical settings because it meets people exactly where they are — not with answers, but with story and space and wonder. It works for children, yes. But also for adults. For families at end of life. For patients in behavioral health. For anyone whose spirit is aching.
+
+Clinical Core Training this June in New Orleans will give you the skills to do this work well — at the bedside, in hallways, in waiting rooms. We'll cover the method, the research, the adaptations across traditions (Torah Play, Spirit Play, Faith and Play, and more).
+
+Registration is open now. Deadline: May 22.
+my.cheddarup.com/c/godly-play-in-clinical-settings-clinical-core-training/items
+
+#GodlyPlay #ClinicalChaplaincy #HospiceChaplain #SpiritualCareWorks</div>
+          <div class="post-footer">
+            <span class="char-count">~880 chars</span>
+            <button class="copy-btn" onclick="copyPost('fb3', this)">Copy Post</button>
+          </div>
+        </div>
+
+        <div class="post-card">
+          <div class="post-meta">
+            <span class="post-week">Week 7</span>
+            <span class="post-date">~May 4 · Final push begins</span>
+            <span class="post-type">Practical Details</span>
+          </div>
+          <div class="post-text" id="fb4">Three weeks until registration closes for Clinical Core Training — and I want you to have all the practical details.
+
+📅 SCHEDULE
+• Zoom Orientation: Thursday, May 28, 6–8 pm CT
+• In Person Day 1: Wednesday, June 10, 8 am–5 pm CT
+• In Person Day 2: Thursday, June 11, 8 am–12 pm CT
+
+📍 LOCATION
+Trinity Episcopal Church · 1329 Jackson Ave · New Orleans, LA 70130
+
+💰 COST
+$375 (registration is still open!)
+Includes: clinical practice starter kit, Wednesday lunch, snacks & refreshments throughout
+
+🎓 CE CREDITS
+18 hours total · 3 research hours
+
+👥 WHO SHOULD COME
+Hospital chaplains, behavioral health and hospice chaplains, workforce chaplains, social workers, interdisciplinary clinicians — anyone who provides care in clinical settings.
+
+Register by May 22:
+my.cheddarup.com/c/godly-play-in-clinical-settings-clinical-core-training/items
+
+Questions? hannah@godlyplayfoundation.org | courtneymartinwebb@gmail.com
+
+#GodlyPlay #ChaplainTraining #ClinicalChaplaincy #NewOrleans</div>
+          <div class="post-footer">
+            <span class="char-count">~855 chars</span>
+            <button class="copy-btn" onclick="copyPost('fb4', this)">Copy Post</button>
+          </div>
+        </div>
+
+        <div class="post-card">
+          <div class="post-meta">
+            <span class="post-week">Week 9</span>
+            <span class="post-date">~May 19–21 · Final days</span>
+            <span class="post-type">Last Call</span>
+          </div>
+          <div class="post-text" id="fb5">Last call. Registration for Clinical Core Training — Godly Play in Clinical Settings — closes this Friday, May 22.
+
+If spiritual care in clinical settings is your calling, I'd love to have you in New Orleans this June.
+
+One training. A starter kit in your hands. 18 CE hours. And a method you'll carry into every bedside visit for the rest of your career.
+
+Register now (before Friday!):
+my.cheddarup.com/c/godly-play-in-clinical-settings-clinical-core-training/items
+
+#GodlyPlay #ClinicalChaplaincy #LastCall #SpiritualCare</div>
+          <div class="post-footer">
+            <span class="char-count">~470 chars</span>
+            <button class="copy-btn" onclick="copyPost('fb5', this)">Copy Post</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="section-divider"><div class="sdline"></div><div class="sdtext">Instagram</div><div class="sdline"></div></div>
+
+    <!-- INSTAGRAM -->
+    <div class="platform-section">
+      <div class="platform-header">
+        <span class="platform-icon">📸</span>
+        <div>
+          <div class="platform-name">Instagram</div>
+          <div style="font-size:11px;color:var(--light-text);">Warm & visual · 300–500 chars · caption + hashtag block · use the graphic as image</div>
+        </div>
+        <div class="platform-meta">5 posts over 9 weeks</div>
+      </div>
+      <div class="platform-posts">
+
+        <div class="post-card">
+          <div class="post-meta">
+            <span class="post-week">Week 1</span>
+            <span class="post-date">~March 17–18 · Launch</span>
+            <span class="post-type">Announcement</span>
+          </div>
+          <div class="post-text" id="ig1">What does spiritual care look like at the bedside? ✨
+
+This June in New Orleans, Clinical Core Training is bringing the Godly Play Method into clinical settings — equipping chaplains, social workers, and clinicians to do this sacred work well.
+
+📅 Zoom: May 28 · In Person: June 10–11 · NOLA
+🎓 18 CE hours · 3 research hours
+💼 Starter kit included
+🌿 Early Bird $350 through April 3
+
+Link in bio to register. Deadline May 22.
+
+.
+.
+#GodlyPlay #GodlyPlayClinical #ClinicalChaplaincy #SpiritualCare #HospitalChaplain #HospiceChaplain #ChaplainLife #SocialWork #PastoralCare #ChaplainCE #NewOrleans #SpiritualFormation #BehavioralHealthChaplain</div>
+          <div class="post-footer">
+            <span class="char-count">~530 chars + hashtags</span>
+            <button class="copy-btn" onclick="copyPost('ig1', this)">Copy Post</button>
+          </div>
+        </div>
+
+        <div class="post-card">
+          <div class="post-meta">
+            <span class="post-week">Week 2</span>
+            <span class="post-date">~March 24–25</span>
+            <span class="post-type">Mission Hook</span>
+          </div>
+          <div class="post-text" id="ig2">More than medicine. 🙏
+
+When a child is in a hospital bed, they need more than treatment — they need to be *seen*. Spiritually. Fully.
+
+That's what Godly Play does. And this June, we're teaching clinicians, chaplains, and social workers how to do it in the rooms where it matters most.
+
+Clinical Core Training · New Orleans · June 10–11
+Zoom Orientation: May 28
+
+Register by May 22 → link in bio
+Early Bird $350 through April 3
+
+.
+.
+#GodlyPlay #ClinicalChaplaincy #SpiritualCare #PastoralCare #ChaplainTraining #HospitalChaplain #SocialWorkersOfInstagram #HospiceCare #GodlyPlayClinical #NewOrleans2026</div>
+          <div class="post-footer">
+            <span class="char-count">~460 chars + hashtags</span>
+            <button class="copy-btn" onclick="copyPost('ig2', this)">Copy Post</button>
+          </div>
+        </div>
+
+        <div class="post-card">
+          <div class="post-meta">
+            <span class="post-week">Week 4</span>
+            <span class="post-date">~April 7 · Post Early Bird</span>
+            <span class="post-type">CE + Practical</span>
+          </div>
+          <div class="post-text" id="ig3">18 CE hours. A starter kit in your hands. A method you'll use for the rest of your career. 📦
+
+Clinical Core Training covers:
+→ Godly Play as assessment + intervention
+→ Child development & spirituality research
+→ Bedside storytelling skills
+→ Torah Play, Spirit Play, Faith and Play & more
+
+For chaplains, social workers, and clinicians in every clinical setting.
+
+📍 Trinity Episcopal Church, New Orleans
+📅 June 10–11 (+ Zoom May 28)
+
+Registration open → link in bio · closes May 22
+
+.
+.
+#GodlyPlay #GodlyPlayClinical #ChaplainCE #ClinicalChaplaincy #SpiritualCare #SocialWork #PastoralCare #ChaplainTraining #HospitalChaplaincy</div>
+          <div class="post-footer">
+            <span class="char-count">~500 chars + hashtags</span>
+            <button class="copy-btn" onclick="copyPost('ig3', this)">Copy Post</button>
+          </div>
+        </div>
+
+        <div class="post-card">
+          <div class="post-meta">
+            <span class="post-week">Week 7</span>
+            <span class="post-date">~May 5 · Final push</span>
+            <span class="post-type">Trainer Spotlight</span>
+          </div>
+          <div class="post-text" id="ig4">Three licensed Godly Play trainers. One powerful training. ✨
+
+Courtney Webb, MDiv, BCC
+Hannah Sutton-Adams, PhD, BCC
+Ashley Bond
+
+Together they've shaped this Clinical Core Training to address what chaplains and clinicians actually face in healthcare settings — practically, theologically, and relationally.
+
+3 weeks left to register. Deadline May 22.
+Link in bio. 🌿
+
+.
+.
+#GodlyPlay #GodlyPlayClinical #ClinicalChaplaincy #SpiritualCare #ChaplainTraining #NewOrleans #SpiritualFormation</div>
+          <div class="post-footer">
+            <span class="char-count">~430 chars + hashtags</span>
+            <button class="copy-btn" onclick="copyPost('ig4', this)">Copy Post</button>
+          </div>
+        </div>
+
+        <div class="post-card">
+          <div class="post-meta">
+            <span class="post-week">Week 9</span>
+            <span class="post-date">~May 20 · Last days</span>
+            <span class="post-type">Last Call</span>
+          </div>
+          <div class="post-text" id="ig5">Registration closes Friday. 🔔
+
+If you've been thinking about Clinical Core Training — this is your moment.
+
+Godly Play in Clinical Settings · New Orleans · June 10–11
+18 CE hours · Starter kit included
+
+Register by May 22 → link in bio
+
+#GodlyPlay #GodlyPlayClinical #ClinicalChaplaincy #LastCall #ChaplainCE #SpiritualCare</div>
+          <div class="post-footer">
+            <span class="char-count">~270 chars + hashtags</span>
+            <button class="copy-btn" onclick="copyPost('ig5', this)">Copy Post</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="section-divider"><div class="sdline"></div><div class="sdtext">LinkedIn</div><div class="sdline"></div></div>
+
+    <!-- LINKEDIN -->
+    <div class="platform-section">
+      <div class="platform-header">
+        <span class="platform-icon">💼</span>
+        <div>
+          <div class="platform-name">LinkedIn</div>
+          <div style="font-size:11px;color:var(--light-text);">Professional tone · 400–600 chars · CE/credentials forward · audience = healthcare professionals</div>
+        </div>
+        <div class="platform-meta">4 posts over 9 weeks</div>
+      </div>
+      <div class="platform-posts">
+
+        <div class="post-card">
+          <div class="post-meta">
+            <span class="post-week">Week 1</span>
+            <span class="post-date">~March 17–19 · Launch</span>
+            <span class="post-type">Professional Announcement</span>
+          </div>
+          <div class="post-text" id="li1">Clinical Core Training — Godly Play in Clinical Settings — is now accepting registrations.
+
+This modified Godly Play Core Training is designed specifically for healthcare chaplains, social workers, and interdisciplinary clinicians. It addresses the practical realities of spiritual care in hospital, hospice, behavioral health, and workforce settings.
+
+What makes it different:
+✔ Research-based curriculum grounded in child development & spirituality
+✔ Skills for bedside Godly Play storytelling and assessment
+✔ Coverage of inter-traditional adaptations (Torah Play, Spirit Play, Faith and Play)
+✔ 18 CE hours including 3 research hours
+
+Led by Courtney Webb (MDiv, BCC), Hannah Sutton-Adams (PhD, BCC), and Ashley Bond — all Licensed Godly Play Trainers.
+
+📅 Zoom Orientation: May 28 | In Person: June 10–11, New Orleans
+Early Bird: $350 (through April 3) | Standard: $375
+
+Registration deadline: May 22, 2026
+
+Register: my.cheddarup.com/c/godly-play-in-clinical-settings-clinical-core-training/items
+
+#GodlyPlay #ClinicalChaplaincy #HealthcareChaplain #SpiritualCare #ContinuingEducation #SocialWork #InterdisciplinaryCarE</div>
+          <div class="post-footer">
+            <span class="char-count">~840 chars</span>
+            <button class="copy-btn" onclick="copyPost('li1', this)">Copy Post</button>
+          </div>
+        </div>
+
+        <div class="post-card">
+          <div class="post-meta">
+            <span class="post-week">Week 3</span>
+            <span class="post-date">~April 1 · Early Bird</span>
+            <span class="post-type">Early Bird Deadline</span>
+          </div>
+          <div class="post-text" id="li2">Early Bird registration for Clinical Core Training (Godly Play in Clinical Settings) closes April 3.
+
+If you're a hospital chaplain, hospice chaplain, behavioral health clinician, or social worker looking for high-quality CE that directly applies to your clinical practice — this is the training.
+
+18 CE hours | 3 research hours | Starter kit included | New Orleans, June 2026
+
+Register by April 3 for $350 (standard rate: $375):
+my.cheddarup.com/c/godly-play-in-clinical-settings-clinical-core-training/items
+
+Questions: hannah@godlyplayfoundation.org
+
+#GodlyPlay #ClinicalChaplaincy #ChaplainCE #SpiritualCare #HealthcareChaplain #ContinuingEducation</div>
+          <div class="post-footer">
+            <span class="char-count">~570 chars</span>
+            <button class="copy-btn" onclick="copyPost('li2', this)">Copy Post</button>
+          </div>
+        </div>
+
+        <div class="post-card">
+          <div class="post-meta">
+            <span class="post-week">Week 6</span>
+            <span class="post-date">~April 27</span>
+            <span class="post-type">Research + Credibility</span>
+          </div>
+          <div class="post-text" id="li3">Why does Godly Play work in clinical settings?
+
+Because it wasn't designed to give answers — it was designed to create space for meaning-making. And in clinical contexts, that distinction matters enormously.
+
+Clinical Core Training equips practitioners to use the Godly Play Method as both an assessment tool and a therapeutic intervention. The curriculum is grounded in research on spirituality and child development and includes discussion of published work on Godly Play's effectiveness in hospitals and hospice settings.
+
+This is rigorous, evidence-informed training for serious practitioners.
+
+June 10–11 · New Orleans (+ Zoom May 28)
+Registration closes May 22.
+
+my.cheddarup.com/c/godly-play-in-clinical-settings-clinical-core-training/items
+
+#GodlyPlay #ClinicalChaplaincy #EvidenceBasedSpiritualCare #HealthcareChaplain #SpiritualCare #SocialWork</div>
+          <div class="post-footer">
+            <span class="char-count">~710 chars</span>
+            <button class="copy-btn" onclick="copyPost('li3', this)">Copy Post</button>
+          </div>
+        </div>
+
+        <div class="post-card">
+          <div class="post-meta">
+            <span class="post-week">Week 9</span>
+            <span class="post-date">~May 19 · Last call</span>
+            <span class="post-type">Final Deadline</span>
+          </div>
+          <div class="post-text" id="li4">Registration for Clinical Core Training — Godly Play in Clinical Settings — closes Friday, May 22.
+
+18 CE hours. Practical clinical skills. Licensed trainers. New Orleans, June 2026.
+
+Register: my.cheddarup.com/c/godly-play-in-clinical-settings-clinical-core-training/items
+
+#GodlyPlay #ClinicalChaplaincy #ChaplainCE #SpiritualCare #LastCall</div>
+          <div class="post-footer">
+            <span class="char-count">~290 chars</span>
+            <button class="copy-btn" onclick="copyPost('li4', this)">Copy Post</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="section-divider"><div class="sdline"></div><div class="sdtext">TikTok</div><div class="sdline"></div></div>
+
+    <!-- TIKTOK -->
+    <div class="platform-section">
+      <div class="platform-header">
+        <span class="platform-icon">🎵</span>
+        <div>
+          <div class="platform-name">TikTok</div>
+          <div style="font-size:11px;color:var(--light-text);">Conversational · 150–220 chars caption · hook-forward · post as video (talking head or text overlay)</div>
+        </div>
+        <div class="platform-meta">3 posts (caption + video hook script)</div>
+      </div>
+      <div class="platform-posts">
+
+        <div class="post-card">
+          <div class="post-meta">
+            <span class="post-week">Week 2</span>
+            <span class="post-date">~March 24</span>
+            <span class="post-type">Hook Video</span>
+          </div>
+          <div class="post-text" id="tt1">Caption:
+POV: you're a chaplain and you just discovered a method that actually works at the bedside 🙏 Details below 👇 #GodlyPlay #ClinicalChaplaincy #ChaplainTok #SpiritualCare #HospitalChaplain
+
+—
+VIDEO HOOK SCRIPT (talk to camera or text overlay):
+"Nobody told me about this in clinical training. But there's a method called Godly Play — it's Montessori-based, it's been studied in hospitals — and it changes everything about how you show up at the bedside. This June in New Orleans, there's a training specifically for clinical settings. 18 CE hours. Chaplains, social workers, clinicians. Link in bio."</div>
+          <div class="post-footer">
+            <span class="char-count">Caption: ~170 chars | Script: ~280 chars</span>
+            <button class="copy-btn" onclick="copyPost('tt1', this)">Copy Post</button>
+          </div>
+        </div>
+
+        <div class="post-card">
+          <div class="post-meta">
+            <span class="post-week">Week 5</span>
+            <span class="post-date">~April 14</span>
+            <span class="post-type">Explainer Video</span>
+          </div>
+          <div class="post-text" id="tt2">Caption:
+What is Godly Play and why does it work in hospitals? Quick breakdown 👇 #GodlyPlay #GodlyPlayClinical #ChaplainTok #SpiritualCare #HospiceCare
+
+—
+VIDEO HOOK SCRIPT:
+"Godly Play is a Montessori-based spiritual care method — it uses story, objects, and open-ended wondering questions. It's not just for Sunday school. It's being used in hospitals and hospice settings because it creates space for meaning-making without imposing answers. There's a training this June in New Orleans for chaplains and clinicians. $375. 18 CE hours. Link in bio."</div>
+          <div class="post-footer">
+            <span class="char-count">Caption: ~150 chars | Script: ~300 chars</span>
+            <button class="copy-btn" onclick="copyPost('tt2', this)">Copy Post</button>
+          </div>
+        </div>
+
+        <div class="post-card">
+          <div class="post-meta">
+            <span class="post-week">Week 9</span>
+            <span class="post-date">~May 19</span>
+            <span class="post-type">Last Call</span>
+          </div>
+          <div class="post-text" id="tt3">Caption:
+Last chance to register for Godly Play Clinical Core Training 🔔 Deadline Friday May 22 · New Orleans June 2026 · link in bio #GodlyPlay #ClinicalChaplaincy #ChaplainTok #LastCall
+
+—
+VIDEO HOOK SCRIPT:
+"This is your last-call reminder. If you've seen any of my posts about Clinical Core Training — Godly Play in clinical settings — registration closes Friday. It's June in New Orleans, 18 CE hours, and you leave with a starter kit in your hands. Link in bio."</div>
+          <div class="post-footer">
+            <span class="char-count">Caption: ~175 chars | Script: ~240 chars</span>
+            <button class="copy-btn" onclick="copyPost('tt3', this)">Copy Post</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="section-divider"><div class="sdline"></div><div class="sdtext">X (Twitter)</div><div class="sdline"></div></div>
+
+    <!-- X / TWITTER -->
+    <div class="platform-section">
+      <div class="platform-header">
+        <span class="platform-icon">𝕏</span>
+        <div>
+          <div class="platform-name">X (formerly Twitter)</div>
+          <div style="font-size:11px;color:var(--light-text);">Tight & punchy · max 280 chars · direct · 2–3 hashtags only</div>
+        </div>
+        <div class="platform-meta">5 posts over 9 weeks</div>
+      </div>
+      <div class="platform-posts">
+
+        <div class="post-card">
+          <div class="post-meta">
+            <span class="post-week">Week 1</span>
+            <span class="post-date">~March 17 · Launch</span>
+            <span class="post-type">Announcement</span>
+          </div>
+          <div class="post-text" id="x1">New: Clinical Core Training — Godly Play in Clinical Settings. June 2026, New Orleans. Equipping chaplains, social workers, and clinicians to use the Godly Play Method at the bedside.
+
+18 CE hours. Starter kit. Early Bird $350 through April 3.
+
+Register → my.cheddarup.com/c/godly-play-in-clinical-settings-clinical-core-training/items
+
+#GodlyPlay #ClinicalChaplaincy</div>
+          <div class="post-footer">
+            <span class="char-count">~278 chars ✓</span>
+            <button class="copy-btn" onclick="copyPost('x1', this)">Copy Post</button>
+          </div>
+        </div>
+
+        <div class="post-card">
+          <div class="post-meta">
+            <span class="post-week">Week 2</span>
+            <span class="post-date">~March 23</span>
+            <span class="post-type">Mission</span>
+          </div>
+          <div class="post-text" id="x2">When a child is in a hospital bed, they need more than medicine.
+
+Godly Play in Clinical Settings trains you to meet that need.
+
+New Orleans · June 10–11 · 18 CE hours
+
+my.cheddarup.com/c/godly-play-in-clinical-settings-clinical-core-training/items
+
+#GodlyPlay #SpiritualCare</div>
+          <div class="post-footer">
+            <span class="char-count">~236 chars ✓</span>
+            <button class="copy-btn" onclick="copyPost('x2', this)">Copy Post</button>
+          </div>
+        </div>
+
+        <div class="post-card">
+          <div class="post-meta">
+            <span class="post-week">Week 3</span>
+            <span class="post-date">~April 2 · Early Bird</span>
+            <span class="post-type">Early Bird Deadline</span>
+          </div>
+          <div class="post-text" id="x3">TOMORROW: Early Bird rate ($350) closes for Clinical Core Training — Godly Play in Clinical Settings.
+
+After April 3 it's $375. Deadline to register: May 22.
+
+Register: my.cheddarup.com/c/godly-play-in-clinical-settings-clinical-core-training/items
+
+#GodlyPlay #ChaplainCE</div>
+          <div class="post-footer">
+            <span class="char-count">~264 chars ✓</span>
+            <button class="copy-btn" onclick="copyPost('x3', this)">Copy Post</button>
+          </div>
+        </div>
+
+        <div class="post-card">
+          <div class="post-meta">
+            <span class="post-week">Week 7</span>
+            <span class="post-date">~May 5</span>
+            <span class="post-type">Urgency</span>
+          </div>
+          <div class="post-text" id="x4">3 weeks until registration closes.
+
+Clinical Core Training · Godly Play in Clinical Settings
+New Orleans · June 10–11
+18 CE hours · $375
+
+my.cheddarup.com/c/godly-play-in-clinical-settings-clinical-core-training/items
+
+#GodlyPlay #ClinicalChaplaincy</div>
+          <div class="post-footer">
+            <span class="char-count">~232 chars ✓</span>
+            <button class="copy-btn" onclick="copyPost('x4', this)">Copy Post</button>
+          </div>
+        </div>
+
+        <div class="post-card">
+          <div class="post-meta">
+            <span class="post-week">Week 9</span>
+            <span class="post-date">~May 21 · Last day</span>
+            <span class="post-type">Last Call</span>
+          </div>
+          <div class="post-text" id="x5">Registration closes TOMORROW.
+
+Godly Play in Clinical Settings — Clinical Core Training
+New Orleans · June 10–11 · 18 CE hours
+
+Register today: my.cheddarup.com/c/godly-play-in-clinical-settings-clinical-core-training/items
+
+#GodlyPlay #ClinicalChaplaincy</div>
+          <div class="post-footer">
+            <span class="char-count">~249 chars ✓</span>
+            <button class="copy-btn" onclick="copyPost('x5', this)">Copy Post</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════ SCHEDULE TAB ═══════════════════════════ -->
+  <div id="tab-schedule" class="tab-panel">
+    <div class="tracker-note">
+      <strong>Campaign Strategy:</strong> Frequent early (weeks 1–3 = awareness + early bird), steady middle (weeks 4–6 = story/mission/research), heavy final push (weeks 7–9 = urgency/deadline). Total: ~22 posts across 5 platforms over 9 weeks.
+    </div>
+    <table class="schedule-table">
+      <thead>
+        <tr>
+          <th>Week</th><th>Dates</th><th>Theme / Milestone</th><th>Facebook</th><th>Instagram</th><th>LinkedIn</th><th>TikTok</th><th>X</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="phase-early"><td><span class="week-badge">1</span></td><td style="font-style:italic;font-size:12px;">Mar 17–19</td><td style="color:var(--terracotta);font-weight:600;">🚀 LAUNCH</td><td>✅ Announcement</td><td>✅ Announcement</td><td>✅ Announcement</td><td>—</td><td>✅ Announcement</td></tr>
+        <tr class="phase-early"><td><span class="week-badge">2</span></td><td style="font-style:italic;font-size:12px;">Mar 24–26</td><td style="color:var(--sage);font-weight:600;">Mission Story</td><td>—</td><td>✅ Mission Hook</td><td>—</td><td>✅ Hook Video</td><td>✅ Mission</td></tr>
+        <tr class="phase-early"><td><span class="week-badge">3</span></td><td style="font-style:italic;font-size:12px;">Mar 31–Apr 3</td><td style="color:var(--terracotta);font-weight:600;">⏰ EARLY BIRD ENDS Apr 3</td><td>✅ Early Bird Urgency</td><td>—</td><td>✅ Early Bird</td><td>—</td><td>✅ Early Bird</td></tr>
+        <tr class="phase-mid"><td><span class="week-badge">4</span></td><td style="font-style:italic;font-size:12px;">Apr 7–9</td><td style="color:var(--sage);font-weight:600;">CE / Curriculum</td><td>—</td><td>✅ CE + Practical</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr class="phase-mid"><td><span class="week-badge">5</span></td><td style="font-style:italic;font-size:12px;">Apr 14–16</td><td style="color:var(--sage);font-weight:600;">Story / Bedside Moment</td><td>✅ Mission & Story</td><td>—</td><td>—</td><td>✅ Explainer</td><td>—</td></tr>
+        <tr class="phase-mid"><td><span class="week-badge">6</span></td><td style="font-style:italic;font-size:12px;">Apr 28–30</td><td style="color:var(--sage);font-weight:600;">Research / Credibility</td><td>—</td><td>—</td><td>✅ Research</td><td>—</td><td>—</td></tr>
+        <tr class="phase-late"><td><span class="week-badge">7</span></td><td style="font-style:italic;font-size:12px;">May 5–7</td><td style="color:var(--terracotta);font-weight:600;">🔔 Final Push Begins</td><td>✅ Practical Details</td><td>✅ Trainer Spotlight</td><td>—</td><td>—</td><td>✅ Urgency</td></tr>
+        <tr class="phase-late"><td><span class="week-badge">8</span></td><td style="font-style:italic;font-size:12px;">May 12–14</td><td style="color:var(--terracotta);font-weight:600;">10 Days Out</td><td>—</td><td>— (re-share week 1)</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr class="phase-late"><td><span class="week-badge">9</span></td><td style="font-style:italic;font-size:12px;">May 19–21</td><td style="color:var(--terracotta);font-weight:600;">🚨 LAST CALL · Closes May 22</td><td>✅ Last Call</td><td>✅ Last Call</td><td>✅ Final Deadline</td><td>✅ Last Call</td><td>✅ Last Day</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ═══════════════════════════════ HASHTAGS TAB ═══════════════════════════ -->
+  <div id="tab-hashtags" class="tab-panel">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+      <div class="platform-section">
+        <div class="platform-header"><span class="platform-icon">🏷️</span><div class="platform-name">Hashtag Bank</div></div>
+        <div style="padding:18px 20px;">
+          <div class="section-divider"><div class="sdline"></div><div class="sdtext">Core (use on all platforms)</div><div class="sdline"></div></div>
+          <p style="font-size:13px;line-height:2.2;color:var(--clay);font-family:monospace;">
+            #GodlyPlay &nbsp; #GodlyPlayClinical &nbsp; #ClinicalChaplaincy &nbsp; #SpiritualCare &nbsp; #ChaplainTraining
+          </p>
+          <div class="section-divider"><div class="sdline"></div><div class="sdtext">Audience Reach</div><div class="sdline"></div></div>
+          <p style="font-size:13px;line-height:2.2;color:var(--mid);font-family:monospace;">
+            #HospitalChaplain &nbsp; #HospiceChaplain &nbsp; #BehavioralHealthChaplain<br>
+            #WorkforceChaplain &nbsp; #ChaplainLife &nbsp; #ChaplainCE<br>
+            #SocialWork &nbsp; #SocialWorker &nbsp; #PastoralCare<br>
+            #InterdisciplinaryCare &nbsp; #ContinuingEducation
+          </p>
+          <div class="section-divider"><div class="sdline"></div><div class="sdtext">Location / Event</div><div class="sdline"></div></div>
+          <p style="font-size:13px;line-height:2.2;color:var(--mid);font-family:monospace;">
+            #NewOrleans &nbsp; #NewOrleans2026 &nbsp; #SpiritualFormation<br>
+            #EpiscopalChurch &nbsp; #TrinityEpiscopal
+          </p>
+        </div>
+      </div>
+      <div class="platform-section">
+        <div class="platform-header"><span class="platform-icon">💡</span><div class="platform-name">Platform Tips</div></div>
+        <div style="padding:18px 20px;font-size:13px;line-height:1.75;color:var(--mid);">
+          <p><strong style="color:var(--clay);">Facebook:</strong> Post in relevant groups — hospital chaplaincy groups, Godly Play practitioner groups, Episcopal formation groups, social work CE groups. Tag Hannah and Courtney if they approve.</p>
+          <br>
+          <p><strong style="color:var(--clay);">Instagram:</strong> Use the social graphic as your image. Stories are great for countdown stickers as May 22 approaches. Save the hashtag bank as a Note to paste quickly.</p>
+          <br>
+          <p><strong style="color:var(--clay);">LinkedIn:</strong> Post from your personal profile, not a company page — personal posts get more reach. Tag Courtney and Hannah. Consider sharing in relevant LinkedIn groups (hospital chaplains, healthcare social work).</p>
+          <br>
+          <p><strong style="color:var(--clay);">TikTok:</strong> Film in a quiet, warm-lit space. A simple talking-head video with your authentic voice will outperform anything overproduced. Don't worry about production value — worry about authenticity.</p>
+          <br>
+          <p><strong style="color:var(--clay);">X:</strong> Quote-tweet or reply to relevant chaplaincy conversations. The deadline posts perform best as simple, urgent reminders.</p>
+          <br>
+          <p><strong style="color:var(--terracotta);">Best posting times:</strong> Tuesday–Thursday mornings (8–10 am CT) for professional content. Sunday evenings for Facebook story/mission posts.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">Copied to clipboard!</div>
+
+<script>
+function showTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function copyPost(id, btn) {
+  const text = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text.trim()).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    showToast();
+    setTimeout(() => {
+      btn.textContent = orig;
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => showToast());
+}
+
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+</script>
+</body>
+</html>
